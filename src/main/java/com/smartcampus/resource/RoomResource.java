@@ -1,5 +1,6 @@
 package com.smartcampus.resource;
 
+import com.smartcampus.exception.ResourceNotFoundException;
 import com.smartcampus.model.Room;
 import com.smartcampus.store.DataStore;
 
@@ -35,5 +36,24 @@ public class RoomResource {
         }
         store.getRooms().put(room.getId(), room);
         return Response.status(Response.Status.CREATED).entity(room).build();
+    }
+
+    @GET
+    @Path("/{roomId}")
+    public Response getRoomById(@PathParam("roomId") String roomId) {
+        Room room = store.getRooms().get(roomId);
+        if (room == null)
+            throw new ResourceNotFoundException("Room '" + roomId + "' not found.");
+        return Response.ok(room).build();
+    }
+
+    @DELETE
+    @Path("/{roomId}")
+    public Response deleteRoom(@PathParam("roomId") String roomId) {
+        Room room = store.getRooms().get(roomId);
+        if (room == null)
+            throw new ResourceNotFoundException("Room '" + roomId + "' not found.");
+        store.getRooms().remove(roomId);
+        return Response.noContent().build();
     }
 }
